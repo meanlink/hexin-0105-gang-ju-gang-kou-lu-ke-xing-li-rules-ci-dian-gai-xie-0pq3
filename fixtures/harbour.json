@@ -1,0 +1,22 @@
+{
+  "name": "横沙湾旅客轮渡联运组",
+  "day": "2041-08-11",
+  "terminals": [
+    {"terminal":"EAST-PIER","display_name":"East Pier","jurisdiction":"BAY-WATER","port_code":"HARBOR-EAST"},
+    {"terminal":"EAST-ANNEX","display_name":"Pier 2","jurisdiction":"BAY-WATER","port_code":"HARBOR-EAST"},
+    {"terminal":"NORTH-PIER","display_name":"North Pier","jurisdiction":"NORTH-WATER","port_code":"HARBOR-NORTH"},
+    {"terminal":"ISLAND-LANDING","display_name":"Island Landing","jurisdiction":"ISLAND-WATER","port_code":"HARBOR-ISLAND"}
+  ],
+  "lines": [
+    {"line":"BAY-SHUTTLE","operator":"BAY-LINK","origin":"EAST-PIER","destination":"ISLAND-LANDING","vessel_class":"shuttle","timetable_ref":"BOOK-BAY-S1"},
+    {"line":"NORTH-FREIGHT","operator":"NORTH-LINK","origin":"EAST-PIER","destination":"ISLAND-LANDING","vessel_class":"freighter","timetable_ref":"BOOK-NORTH-D1"},
+    {"line":"NORTH-ISLAND","operator":"NORTH-LINK","origin":"NORTH-PIER","destination":"ISLAND-LANDING","vessel_class":"roamer","timetable_ref":"BOOK-NORTH-R1"},
+    {"line":"BAY-ANNEX","operator":"BAY-LINK","origin":"EAST-ANNEX","destination":"ISLAND-LANDING","vessel_class":"roamer","timetable_ref":"BOOK-BAY-A1"}
+  ],
+  "sailings": [
+    {"sailing":"BOAT-SHUTTLE","line":"BAY-SHUTTLE","departure":"09:00:00","boarding_code":"EAST-GATE","cargo_deck":true},
+    {"sailing":"BOAT-DECK","line":"NORTH-FREIGHT","departure":"12:00:00","boarding_code":"EAST-CARGO","cargo_deck":true},
+    {"sailing":"BOAT-NORTH","line":"NORTH-ISLAND","departure":"14:00:00","boarding_code":"NORTH-GATE","cargo_deck":false},
+    {"sailing":"BOAT-ANNEX","line":"BAY-ANNEX","departure":"15:00:00","boarding_code":"ANNEX-GATE","cargo_deck":true}
+  ]
+}
