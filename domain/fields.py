@@ -8,6 +8,10 @@ from runtime.errors import BusinessError
 CLASSES = ("shuttle","roamer","freighter")
 ITEMS = ("case","bike","camp-kit","sports-gear")
 LOCALES = ("en","zh")
+BULKY_SLOT = "bulky"
+WORD_SLOTS = ("item","terminal","state",BULKY_SLOT)
+YES = ("yes","true","1","是","对")
+NO = ("no","false","0","否","不是")
 TOKEN = re.compile(r"[0-9]+(?:\.[0-9]+)?|[\u3400-\u9fff]|[^\W_\d\u3400-\u9fff]+|[×+/,−-]",re.UNICODE)
 
 

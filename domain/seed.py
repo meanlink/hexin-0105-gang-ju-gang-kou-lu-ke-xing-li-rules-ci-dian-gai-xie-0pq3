@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from domain import advice, book, policies, routes, wording
+from domain import advice, book, inquiry, policies, routes, wording
 
 FIXTURES = Path(__file__).resolve().parents[1]/"fixtures"
 BOUNDS = {"first_day":"2030-01-01","until_day":"2050-12-31"}
@@ -19,8 +19,16 @@ WORDS = (
     ("item","bike","folding bike","折叠自行车","any"),
     ("item","camp-kit","camp kit","露营装备","any"),
     ("item","sports-gear","sports gear","运动装备","any"),
+    ("bulky","bulky","big item","大件","any"),
     ("state","folded","folded","已折叠","any"),
     ("state","open","unfolded","未折叠","any"),
+)
+# Previous shift at East Pier: seven wheeled suitcases, one bicycle, one tent and one racket set.
+BULKY_HISTORY = (
+    ("EAST-PIER","case",7),
+    ("EAST-PIER","bike",1),
+    ("EAST-PIER","camp-kit",1),
+    ("EAST-PIER","sports-gear",1),
 )
 RULES = {
     "BAY-CABIN-CASE":{"item":"case","jurisdiction":"BAY-WATER","carrier":"BAY-LINK","vessel_class":"shuttle",
@@ -88,10 +96,13 @@ def seed(conn):
         book.open_book(conn,{"book":"BAGGAGE-ONE"})
         revision = 0
         for i,(slot,target,en,zh,scope) in enumerate(WORDS,1):
+            term_target = target if slot!="bulky" else "bulky"
             for locale,token in (("en",en),("zh",zh)):
                 response = wording.put_term(conn,term_for(token,expected_edit=revision,locale=locale,slot=slot,
-                    target=target,terminal_scope=scope,source_ref=f"COUNTER-SHEET-{i:02}"))
+                    target=term_target,terminal_scope=scope,source_ref=f"COUNTER-SHEET-{i:02}"))
                 revision = response["edit_sequence"]
+        for counter,item,observed in BULKY_HISTORY:
+            inquiry.record_observation(conn,{"counter":counter,"item":item,"observed":observed})
         for rule in RULES:
             response = policies.put_rule(conn,rules_for(rule,expected_edit=revision))
             revision = response["edit_sequence"]

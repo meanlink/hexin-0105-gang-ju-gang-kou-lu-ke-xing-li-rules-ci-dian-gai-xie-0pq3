@@ -17,7 +17,7 @@ CREATE TABLE baggage_terms(
     term TEXT NOT NULL,
     terminal_scope TEXT NOT NULL,
     printed TEXT NOT NULL,
-    slot TEXT NOT NULL CHECK(slot IN ('item','terminal','state')),
+    slot TEXT NOT NULL CHECK(slot IN ('item','terminal','state','bulky')),
     target TEXT NOT NULL,
     source_ref TEXT NOT NULL,
     PRIMARY KEY(book,locale,term,terminal_scope)

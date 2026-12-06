@@ -1,5 +1,5 @@
 """Public baggage queries, harbour administration and booking-desk actions."""
-from domain import advice, book, policies, routes, wording
+from domain import advice, book, inquiry, policies, routes, wording
 
 ALL = ("viewer","operator","admin")
 DESK = ("operator","admin")
@@ -17,6 +17,7 @@ OPERATIONS = {
     "baggage-book-timeline":(book.book_timeline,ALL),
     "edit-baggage-alias":(wording.put_term,DESK),
     "remove-baggage-alias":(wording.remove_term,DESK),
+    "record-bulky-item":(inquiry.record_observation,DESK),
     "edit-carriage-rule":(policies.put_rule,AUTHORITY),
     "remove-carriage-rule":(policies.remove_rule,AUTHORITY),
     "rewrite-baggage-input":(advice.inspect,ALL),

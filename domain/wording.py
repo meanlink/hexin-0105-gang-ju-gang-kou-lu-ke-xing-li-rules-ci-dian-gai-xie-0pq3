@@ -1,6 +1,6 @@
 """Apply desk-scoped alias entries while preserving references and measured spans."""
 from domain import book, routes
-from domain.fields import ITEMS, LOCALES, choice, code, fail, text, words
+from domain.fields import BULKY_SLOT, ITEMS, LOCALES, WORD_SLOTS, choice, code, fail, text, words
 
 DIRECTIONS = {"from":"origin","to":"destination","从":"origin","到":"destination","往":"destination"}
 UNITS = {"kg","g","lb","lbs","cm","mm","m","ft","inch","in","inches","斤","千","克","磅","公","厘","毫","米","英"}
@@ -21,7 +21,7 @@ def put_term(conn,body,role=None):
     scope = scope_value(body)
     written = text(body,"term",high=60)
     tokens = alias_tokens(written)
-    slot = choice(body,"slot",("item","terminal","state"))
+    slot = choice(body,"slot",WORD_SLOTS)
     if not tokens or len(tokens)>12 or any(word in ",+×/" for word in tokens):
         fail("Vocabulary must contain one to twelve content tokens")
     if tokens[0] in DIRECTIONS or (tokens[0] in UNITS and slot!="terminal") or tokens[0][0].isdigit():
@@ -31,6 +31,9 @@ def put_term(conn,body,role=None):
     if slot=="terminal":
         target = code(body,"target")
         routes.terminal(conn,target)
+    elif slot==BULKY_SLOT:
+        # A generic "big item" phrase names no concrete category yet; it only opens a Q&A.
+        target = BULKY_SLOT
     else:
         target = choice(body,"target",ITEMS if slot=="item" else STATE)
     normalized = " ".join(tokens)
@@ -81,7 +84,7 @@ def scans(raw_tokens,entries):
 
 
 def slots(raw,entries):
-    picked = {"item":set(),"state":set(),"origin":set(),"destination":set()}
+    picked = {"item":set(),BULKY_SLOT:set(),"state":set(),"origin":set(),"destination":set()}
     issues,recognized,consumed = [],[],set()
     direction = None
     stop = -1

@@ -3,8 +3,8 @@ import json
 from secrets import token_hex
 import time
 
-from domain import book, dimensions, policies, routes, wording
-from domain.fields import LOCALES, choice, code, day, fail, stamp, text, words
+from domain import book, dimensions, inquiry, policies, routes, wording
+from domain.fields import BULKY_SLOT, LOCALES, choice, code, day, fail, stamp, text, words
 from runtime.errors import BusinessError
 
 
@@ -32,11 +32,32 @@ def analysis(conn,body,at):
     rewrite,used = wording.slots(tokens,wording.terms(conn,active["book"],locale,desk))
     measures = dimensions.collect(query,tokens,used,profile)
     recognized = rewrite["picked"]
+    generic = recognized[BULKY_SLOT]
+    # A concrete item alias and a generic "big item" phrase cannot both bind the same reading.
+    generic_conflict = bool(generic and recognized["item"])
     intent = {"item":recognized["item"],"fold_state":recognized["state"],"counter":desk,
               "weight_g":measures["weight_g"],"dimension_mm":measures["dimension_mm"],"pieces":measures["pieces"]}
     missing = [name+"_required" for name in ("item","weight_g","dimension_mm") if intent[name] is None]
-    issues = sorted(set(rewrite["issues"]+measures["issues"]+missing))
+    issues = sorted(set(rewrite["issues"]+measures["issues"]+missing
+                        +(["bulky_item_conflict"] if generic_conflict else [])))
     result = {**stamp_data,"intent":intent,"trace":rewrite["recognized"],"locale":locale}
+    if generic and not generic_conflict:
+        # The generic phrase names no category: ask one yes/no question at a time.
+        if body.get("bulky_answer") is not None:
+            answer_body = {"counter":desk,"answer":body["bulky_answer"]}
+            answer_key = {"bulky_question_id":"question_id",
+                          "bulky_candidates":"candidates","bulky_digest":"book_digest"}
+            for key,mapped in answer_key.items():
+                if key in body:
+                    answer_body[mapped] = body[key]
+            resolved,remaining = inquiry.apply_answer(conn,answer_body,active["decision_digest"])
+            if resolved is None:
+                return {**result,**inquiry.question_payload(conn,desk,active["decision_digest"],remaining)}
+            intent["item"] = resolved
+            # Recompute the item-required gap now that the category has been identified.
+            issues = [issue for issue in issues if issue!="item_required"]
+        else:
+            return {**result,**inquiry.open_inquiry(conn,desk,active["decision_digest"])}
     if issues:
         return {**result,"state":"clarification","issues":issues}
     sailing_key = optional_ref(body,"sailing")
